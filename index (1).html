@@ -1,0 +1,1803 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Patrick Fuller // Senior Software Engineer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Share+Tech+Mono&family=Exo+2:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #060a14;
+  --bg2: #0a1020;
+  --bg3: #0d1428;
+  --cyan: #00f5ff;
+  --blue: #0080ff;
+  --green: #00ff88;
+  --orange: #ff6b2b;
+  --text: #c8d8e8;
+  --text-dim: #5a7a9a;
+  --glow-cyan: 0 0 20px rgba(0,245,255,0.5), 0 0 40px rgba(0,245,255,0.2);
+  --glow-blue: 0 0 20px rgba(0,128,255,0.5);
+  --border: rgba(0,245,255,0.15);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Exo 2', sans-serif;
+  font-weight: 300;
+  overflow-x: hidden;
+  cursor: none;
+}
+
+/* ── CUSTOM CURSOR ─────────────────────────────── */
+#cursor {
+  position: fixed;
+  width: 12px; height: 12px;
+  background: var(--cyan);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 9999;
+  transform: translate(-50%, -50%);
+  transition: transform 0.1s, opacity 0.2s;
+  box-shadow: var(--glow-cyan);
+  mix-blend-mode: screen;
+}
+#cursor-ring {
+  position: fixed;
+  width: 36px; height: 36px;
+  border: 1px solid rgba(0,245,255,0.5);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 9998;
+  transform: translate(-50%, -50%);
+  transition: transform 0.15s ease, width 0.2s, height 0.2s;
+}
+body:hover #cursor { opacity: 1; }
+
+/* ── CANVAS BACKGROUND ─────────────────────────── */
+#bg-canvas {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* ── SCANLINE OVERLAY ──────────────────────────── */
+body::after {
+  content: '';
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.03) 2px, rgba(0,0,0,0.03) 4px);
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* ── LAYOUT ────────────────────────────────────── */
+main { position: relative; z-index: 2; }
+
+section {
+  min-height: 100vh;
+  padding: 100px 5vw;
+  max-width: 1300px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+/* ── NAV ───────────────────────────────────────── */
+nav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 100;
+  padding: 20px 5vw;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: linear-gradient(180deg, rgba(6,10,20,0.95) 0%, transparent 100%);
+  backdrop-filter: blur(10px);
+}
+.nav-logo {
+  font-family: 'Orbitron', monospace;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--cyan);
+  letter-spacing: 0.2em;
+  text-shadow: var(--glow-cyan);
+}
+.nav-links { display: flex; gap: 36px; list-style: none; }
+.nav-links a {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.75rem;
+  color: var(--text-dim);
+  text-decoration: none;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  transition: color 0.3s, text-shadow 0.3s;
+  position: relative;
+}
+.nav-links a::after {
+  content: '';
+  position: absolute;
+  bottom: -4px; left: 0;
+  width: 0; height: 1px;
+  background: var(--cyan);
+  transition: width 0.3s;
+}
+.nav-links a:hover { color: var(--cyan); text-shadow: var(--glow-cyan); }
+.nav-links a:hover::after { width: 100%; }
+
+/* ── HERO ──────────────────────────────────────── */
+#hero {
+  min-height: 100vh;
+  padding-top: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  position: relative;
+}
+
+.hero-eyebrow {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.8rem;
+  color: var(--green);
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  margin-bottom: 20px;
+  opacity: 0;
+  animation: fadeSlideUp 0.8s 0.5s forwards;
+}
+
+.hero-name {
+  font-family: 'Orbitron', monospace;
+  font-size: clamp(3rem, 8vw, 7rem);
+  font-weight: 900;
+  line-height: 0.9;
+  letter-spacing: -0.02em;
+  color: #fff;
+  position: relative;
+  opacity: 0;
+  animation: fadeSlideUp 0.8s 0.8s forwards;
+}
+.hero-name .glitch {
+  position: relative;
+  display: inline-block;
+  color: var(--cyan);
+  text-shadow: var(--glow-cyan);
+}
+.hero-name .glitch::before,
+.hero-name .glitch::after {
+  content: attr(data-text);
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+}
+.hero-name .glitch::before {
+  color: var(--orange);
+  animation: glitch1 4s infinite;
+  clip-path: polygon(0 20%, 100% 20%, 100% 40%, 0 40%);
+}
+.hero-name .glitch::after {
+  color: var(--blue);
+  animation: glitch2 4s infinite;
+  clip-path: polygon(0 60%, 100% 60%, 100% 80%, 0 80%);
+}
+
+@keyframes glitch1 {
+  0%, 90%, 100% { transform: translate(0); opacity: 0; }
+  92% { transform: translate(-3px, 1px); opacity: 0.8; }
+  94% { transform: translate(3px, -1px); opacity: 0.8; }
+  96% { transform: translate(-2px, 2px); opacity: 0.8; }
+  98% { transform: translate(0); opacity: 0; }
+}
+@keyframes glitch2 {
+  0%, 90%, 100% { transform: translate(0); opacity: 0; }
+  93% { transform: translate(3px, -1px); opacity: 0.7; }
+  95% { transform: translate(-3px, 1px); opacity: 0.7; }
+  97% { transform: translate(2px, -2px); opacity: 0.7; }
+  99% { transform: translate(0); opacity: 0; }
+}
+
+.hero-title {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: clamp(0.9rem, 2vw, 1.2rem);
+  color: var(--text-dim);
+  margin-top: 24px;
+  letter-spacing: 0.1em;
+  opacity: 0;
+  animation: fadeSlideUp 0.8s 1.1s forwards;
+}
+.hero-title span { color: var(--cyan); }
+
+.hero-stats {
+  display: flex;
+  gap: 48px;
+  margin-top: 60px;
+  opacity: 0;
+  animation: fadeSlideUp 0.8s 1.4s forwards;
+}
+.stat-block { display: flex; flex-direction: column; gap: 4px; }
+.stat-num {
+  font-family: 'Orbitron', monospace;
+  font-size: 2.2rem;
+  font-weight: 700;
+  color: var(--cyan);
+  text-shadow: var(--glow-cyan);
+}
+.stat-label {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.65rem;
+  color: var(--text-dim);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.hero-cta {
+  display: flex;
+  gap: 20px;
+  margin-top: 56px;
+  opacity: 0;
+  animation: fadeSlideUp 0.8s 1.7s forwards;
+}
+.btn {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.8rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  text-decoration: none;
+  padding: 14px 32px;
+  border: 1px solid var(--cyan);
+  color: var(--cyan);
+  background: transparent;
+  cursor: none;
+  transition: all 0.3s;
+  position: relative;
+  overflow: hidden;
+}
+.btn::before {
+  content: '';
+  position: absolute;
+  top: 0; left: -100%;
+  width: 100%; height: 100%;
+  background: var(--cyan);
+  transition: left 0.3s;
+  z-index: -1;
+}
+.btn:hover { color: var(--bg); text-shadow: none; }
+.btn:hover::before { left: 0; }
+.btn-ghost {
+  border-color: var(--text-dim);
+  color: var(--text-dim);
+}
+.btn-ghost::before { background: var(--text-dim); }
+.btn-ghost:hover { color: var(--bg); }
+
+.hero-scroll {
+  position: absolute;
+  bottom: 48px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  opacity: 0;
+  animation: fadeIn 1s 2.5s forwards;
+}
+.scroll-line {
+  width: 1px; height: 60px;
+  background: linear-gradient(180deg, var(--cyan), transparent);
+  animation: scrollPulse 2s infinite;
+}
+.scroll-text {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.6rem;
+  color: var(--text-dim);
+  letter-spacing: 0.3em;
+  writing-mode: vertical-rl;
+}
+
+@keyframes scrollPulse {
+  0%, 100% { opacity: 0.3; transform: scaleY(1); }
+  50% { opacity: 1; transform: scaleY(1.2); }
+}
+
+/* ── SECTION HEADERS ───────────────────────────── */
+.section-header {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  margin-bottom: 64px;
+}
+.section-num {
+  font-family: 'Orbitron', monospace;
+  font-size: 0.7rem;
+  color: var(--cyan);
+  opacity: 0.5;
+}
+.section-title {
+  font-family: 'Orbitron', monospace;
+  font-size: clamp(1.4rem, 3vw, 2rem);
+  font-weight: 700;
+  color: #fff;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.section-line {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, var(--border), transparent);
+}
+
+/* ── ABOUT ─────────────────────────────────────── */
+#about .about-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 64px;
+  align-items: start;
+}
+.about-text {
+  font-size: 1.05rem;
+  line-height: 1.85;
+  color: var(--text);
+}
+.about-text p + p { margin-top: 20px; }
+.about-text strong { color: var(--cyan); font-weight: 600; }
+
+.about-card {
+  border: 1px solid var(--border);
+  background: linear-gradient(135deg, rgba(0,245,255,0.03), rgba(0,128,255,0.03));
+  padding: 32px;
+  position: relative;
+}
+.about-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0;
+  width: 40px; height: 1px;
+  background: var(--cyan);
+}
+.about-card::after {
+  content: '';
+  position: absolute;
+  top: 0; left: 0;
+  width: 1px; height: 40px;
+  background: var(--cyan);
+}
+.about-card-title {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.7rem;
+  color: var(--cyan);
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  margin-bottom: 20px;
+}
+.contact-item {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+}
+.contact-item:last-child { border-bottom: none; }
+.contact-icon {
+  font-size: 1rem;
+  width: 24px;
+  text-align: center;
+  color: var(--cyan);
+}
+.contact-val {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.8rem;
+  color: var(--text);
+}
+.contact-val a { color: var(--text); text-decoration: none; transition: color 0.2s; }
+.contact-val a:hover { color: var(--cyan); }
+
+/* ── SKILLS ────────────────────────────────────── */
+#skills .skills-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 24px;
+}
+
+.skill-category {
+  border: 1px solid var(--border);
+  background: rgba(0,245,255,0.02);
+  padding: 28px;
+  transition: border-color 0.3s, background 0.3s;
+  position: relative;
+  overflow: hidden;
+}
+.skill-category::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--cyan), transparent);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.4s;
+}
+.skill-category:hover { border-color: rgba(0,245,255,0.3); background: rgba(0,245,255,0.05); }
+.skill-category:hover::before { transform: scaleX(1); }
+
+.skill-cat-name {
+  font-family: 'Orbitron', monospace;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--cyan);
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  margin-bottom: 18px;
+}
+
+.skill-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.skill-chip {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.72rem;
+  color: var(--text);
+  border: 1px solid rgba(0,245,255,0.2);
+  background: rgba(0,245,255,0.04);
+  padding: 5px 12px;
+  letter-spacing: 0.05em;
+  cursor: none;
+  transition: all 0.25s;
+  position: relative;
+  user-select: none;
+}
+.skill-chip:hover {
+  color: var(--cyan);
+  border-color: var(--cyan);
+  background: rgba(0,245,255,0.12);
+  box-shadow: 0 0 12px rgba(0,245,255,0.2);
+  transform: translateY(-2px);
+}
+.skill-chip:active { transform: translateY(0); }
+.skill-chip[data-project]::after {
+  content: '↗';
+  margin-left: 5px;
+  font-size: 0.6rem;
+  opacity: 0.5;
+  transition: opacity 0.2s;
+}
+.skill-chip[data-project]:hover::after { opacity: 1; }
+
+/* Highlight pulse when navigating to project */
+@keyframes projectPulse {
+  0% { box-shadow: 0 0 0 0 rgba(0,245,255,0.6); border-color: var(--cyan); }
+  50% { box-shadow: 0 0 0 12px rgba(0,245,255,0); border-color: var(--cyan); }
+  100% { box-shadow: 0 0 0 0 rgba(0,245,255,0); border-color: var(--border); }
+}
+.project-highlight {
+  animation: projectPulse 1.2s ease-out;
+}
+
+/* ── EXPERIENCE TIMELINE ───────────────────────── */
+#experience .timeline {
+  position: relative;
+  padding-left: 40px;
+}
+.timeline::before {
+  content: '';
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 1px;
+  background: linear-gradient(180deg, var(--cyan), rgba(0,245,255,0.1));
+}
+
+.timeline-item {
+  position: relative;
+  margin-bottom: 56px;
+  opacity: 0;
+  transform: translateX(20px);
+  transition: opacity 0.6s, transform 0.6s;
+}
+.timeline-item.visible { opacity: 1; transform: translateX(0); }
+
+.timeline-dot {
+  position: absolute;
+  left: -44px; top: 6px;
+  width: 10px; height: 10px;
+  background: var(--cyan);
+  border-radius: 50%;
+  box-shadow: var(--glow-cyan);
+}
+.timeline-dot::before {
+  content: '';
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  width: 22px; height: 22px;
+  border: 1px solid rgba(0,245,255,0.3);
+  border-radius: 50%;
+  animation: dotPulse 2s infinite;
+}
+@keyframes dotPulse {
+  0%, 100% { transform: translate(-50%,-50%) scale(1); opacity: 0.5; }
+  50% { transform: translate(-50%,-50%) scale(1.5); opacity: 0; }
+}
+
+.timeline-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+.timeline-role {
+  font-family: 'Orbitron', monospace;
+  font-size: 1rem;
+  font-weight: 600;
+  color: #fff;
+  letter-spacing: 0.05em;
+}
+.timeline-date {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.72rem;
+  color: var(--cyan);
+  letter-spacing: 0.1em;
+  white-space: nowrap;
+}
+.timeline-company {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.8rem;
+  color: var(--text-dim);
+  margin-bottom: 16px;
+  letter-spacing: 0.1em;
+}
+.timeline-company span { color: var(--green); }
+
+.timeline-tag-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.tag {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.65rem;
+  color: var(--blue);
+  border: 1px solid rgba(0,128,255,0.3);
+  background: rgba(0,128,255,0.05);
+  padding: 3px 10px;
+  letter-spacing: 0.1em;
+  transition: border-color 0.2s, background 0.2s;
+}
+.tag:hover { border-color: var(--blue); background: rgba(0,128,255,0.15); }
+.tag.green { color: var(--green); border-color: rgba(0,255,136,0.3); background: rgba(0,255,136,0.05); }
+.tag.green:hover { border-color: var(--green); background: rgba(0,255,136,0.15); }
+
+.timeline-bullets {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.timeline-bullets li {
+  padding-left: 20px;
+  position: relative;
+  font-size: 0.9rem;
+  line-height: 1.65;
+  color: var(--text);
+}
+.timeline-bullets li::before {
+  content: '▸';
+  position: absolute;
+  left: 0;
+  color: var(--cyan);
+  font-size: 0.7rem;
+  top: 4px;
+}
+
+/* ── PROJECTS ──────────────────────────────────── */
+#projects .projects-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+  gap: 24px;
+}
+
+.project-card {
+  border: 1px solid var(--border);
+  background: rgba(0,0,0,0.3);
+  padding: 32px;
+  position: relative;
+  overflow: hidden;
+  cursor: none;
+  transition: border-color 0.3s, transform 0.3s;
+}
+.project-card::before {
+  content: '';
+  position: absolute;
+  top: 0; right: 0;
+  width: 0; height: 0;
+  border-style: solid;
+  border-width: 0 40px 40px 0;
+  border-color: transparent var(--cyan) transparent transparent;
+  opacity: 0.4;
+  transition: opacity 0.3s;
+}
+.project-card:hover { border-color: rgba(0,245,255,0.4); transform: translateY(-4px); }
+.project-card:hover::before { opacity: 1; }
+
+.project-num {
+  font-family: 'Orbitron', monospace;
+  font-size: 0.6rem;
+  color: var(--text-dim);
+  letter-spacing: 0.3em;
+  margin-bottom: 12px;
+}
+.project-name {
+  font-family: 'Orbitron', monospace;
+  font-size: 1rem;
+  font-weight: 700;
+  color: #fff;
+  margin-bottom: 8px;
+  line-height: 1.3;
+}
+.project-sub {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.72rem;
+  color: var(--cyan);
+  margin-bottom: 16px;
+  letter-spacing: 0.05em;
+}
+.project-desc {
+  font-size: 0.88rem;
+  line-height: 1.7;
+  color: var(--text-dim);
+  margin-bottom: 20px;
+}
+.project-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* ── CERTIFICATIONS ────────────────────────────── */
+#certs .certs-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 20px;
+}
+
+.cert-card {
+  border: 1px solid var(--border);
+  background: linear-gradient(135deg, rgba(0,245,255,0.03), rgba(0,128,255,0.03));
+  padding: 28px;
+  display: flex;
+  gap: 20px;
+  align-items: flex-start;
+  transition: border-color 0.3s;
+  position: relative;
+  overflow: hidden;
+}
+.cert-card:hover { border-color: rgba(0,245,255,0.4); }
+.cert-card::after {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, var(--cyan), transparent);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.4s;
+}
+.cert-card:hover::after { transform: scaleX(1); }
+
+.cert-icon {
+  font-size: 1.6rem;
+  flex-shrink: 0;
+}
+.cert-name {
+  font-family: 'Orbitron', monospace;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #fff;
+  margin-bottom: 4px;
+  line-height: 1.3;
+}
+.cert-issuer {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.68rem;
+  color: var(--text-dim);
+  letter-spacing: 0.1em;
+}
+
+/* ── AWARDS ────────────────────────────────────── */
+#awards .awards-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+}
+.award-card {
+  border: 1px solid var(--border);
+  background: linear-gradient(135deg, rgba(255,107,43,0.04), transparent);
+  padding: 32px;
+  position: relative;
+}
+.award-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0;
+  width: 3px; height: 100%;
+  background: linear-gradient(180deg, var(--orange), transparent);
+}
+.award-year {
+  font-family: 'Orbitron', monospace;
+  font-size: 0.65rem;
+  color: var(--orange);
+  letter-spacing: 0.3em;
+  margin-bottom: 10px;
+}
+.award-name {
+  font-family: 'Orbitron', monospace;
+  font-size: 1rem;
+  font-weight: 700;
+  color: #fff;
+  margin-bottom: 8px;
+}
+.award-company {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.72rem;
+  color: var(--text-dim);
+  margin-bottom: 12px;
+}
+.award-desc {
+  font-size: 0.88rem;
+  line-height: 1.7;
+  color: var(--text-dim);
+}
+
+/* ── FOOTER / CONTACT ──────────────────────────── */
+#contact {
+  min-height: 50vh;
+  text-align: center;
+  align-items: center;
+  border-top: 1px solid var(--border);
+}
+.contact-big {
+  font-family: 'Orbitron', monospace;
+  font-size: clamp(1.5rem, 4vw, 3rem);
+  font-weight: 900;
+  color: #fff;
+  margin-bottom: 16px;
+}
+.contact-sub {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.9rem;
+  color: var(--text-dim);
+  margin-bottom: 48px;
+  letter-spacing: 0.1em;
+}
+.contact-links {
+  display: flex;
+  justify-content: center;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+.footer-note {
+  margin-top: 80px;
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.65rem;
+  color: var(--text-dim);
+  opacity: 0.5;
+  letter-spacing: 0.2em;
+}
+
+/* ── ANIMATIONS ────────────────────────────────── */
+@keyframes fadeSlideUp {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.reveal {
+  opacity: 0;
+  transform: translateY(30px);
+  transition: opacity 0.7s ease, transform 0.7s ease;
+}
+.reveal.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ── TERMINAL TICKER ───────────────────────────── */
+.ticker {
+  position: fixed;
+  bottom: 0; left: 0; right: 0;
+  z-index: 50;
+  background: rgba(6,10,20,0.9);
+  border-top: 1px solid var(--border);
+  padding: 8px 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.ticker-inner {
+  display: flex;
+  gap: 80px;
+  white-space: nowrap;
+  animation: tickerScroll 40s linear infinite;
+}
+.ticker-inner span {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.65rem;
+  color: var(--text-dim);
+  letter-spacing: 0.15em;
+}
+.ticker-inner span.cyan { color: var(--cyan); }
+.ticker-inner span.green { color: var(--green); }
+@keyframes tickerScroll {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+/* ── RESPONSIVE ────────────────────────────────── */
+@media (max-width: 768px) {
+  .nav-links { display: none; }
+  #about .about-grid { grid-template-columns: 1fr; }
+  #awards .awards-grid { grid-template-columns: 1fr; }
+  .hero-stats { flex-wrap: wrap; gap: 28px; }
+  section { padding: 80px 24px; }
+}
+</style>
+</head>
+<body>
+
+<canvas id="bg-canvas"></canvas>
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+
+<!-- TICKER -->
+<div class="ticker">
+  <div class="ticker-inner" id="ticker-content">
+    <span class="cyan">◈ IGNITION GOLD CERTIFIED</span>
+    <span>//</span>
+    <span class="green">▸ SOFTWARE ENGINEER · SOLUTIONS ARCHITECT · INDUSTRY 4.0</span>
+    <span>//</span>
+    <span>10+ YEARS IIoT &amp; ENTERPRISE SYSTEMS DEVELOPMENT</span>
+    <span>//</span>
+    <span class="cyan">◈ SQL SERVER · PYTHON · DOCKER · AZURE DEVOPS</span>
+    <span>//</span>
+    <span class="green">▸ OEE · TRAINING & SKILLS · NOTIFICATIONS · SUPPLY CHAIN TRACING</span>
+    <span>//</span>
+    <span>WESTERN GOVERNORS UNIVERSITY — B.S. SOFTWARE ENGINEERING</span>
+    <span>//</span>
+    <span class="cyan">◈ IGNITION GOLD CERTIFIED</span>
+    <span>//</span>
+    <span class="green">▸ SOFTWARE ENGINEER · SOLUTIONS ARCHITECT · INDUSTRY 4.0</span>
+    <span>//</span>
+    <span>10+ YEARS IIoT &amp; ENTERPRISE SYSTEMS DEVELOPMENT</span>
+    <span>//</span>
+    <span class="cyan">◈ SQL SERVER · PYTHON · DOCKER · AZURE DEVOPS</span>
+    <span>//</span>
+    <span class="green">▸ OEE · TRAINING & SKILLS · NOTIFICATIONS · SUPPLY CHAIN TRACING</span>
+    <span>//</span>
+    <span>WESTERN GOVERNORS UNIVERSITY — B.S. SOFTWARE ENGINEERING</span>
+    <span>//</span>
+  </div>
+</div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">PF//DEV</div>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#skills">Skills</a></li>
+    <li><a href="#experience">Experience</a></li>
+    <li><a href="#projects">Projects</a></li>
+    <li><a href="#certs">Certs</a></li>
+    <li><a href="#education">Education</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+</nav>
+
+<main>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-eyebrow">// Software Engineer · Solutions Architect · Industry 4.0</div>
+  <h1 class="hero-name">
+    <span class="glitch" data-text="PATRICK">PATRICK</span><br>
+    FULLER
+  </h1>
+  <div class="hero-title">
+    IIoT · <span>Enterprise Systems</span> · Industry 4.0 · Ignition Gold Certified
+  </div>
+  <div class="hero-stats">
+    <div class="stat-block">
+      <div class="stat-num" data-count="10">0</div>
+      <div class="stat-label">Years Experience</div>
+    </div>
+    <div class="stat-block">
+      <div class="stat-num" data-count="41">0</div>
+      <div class="stat-label">Edge Nodes Integrated</div>
+    </div>
+    <div class="stat-block">
+      <div class="stat-num" data-count="14">0</div>
+      <div class="stat-label">Projects</div>
+    </div>
+    <div class="stat-block">
+      <div class="stat-num" data-count="5">0</div>
+      <div class="stat-label">Certifications</div>
+    </div>
+  </div>
+  <div class="hero-cta">
+    <a href="#experience" class="btn">View Experience</a>
+    <a href="mailto:patrick.fuller1999@gmail.com" class="btn btn-ghost">Contact Me</a>
+  </div>
+  <div class="hero-scroll">
+    <div class="scroll-line"></div>
+    <div class="scroll-text">SCROLL</div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="section-header reveal">
+    <span class="section-num">01</span>
+    <h2 class="section-title">About</h2>
+    <div class="section-line"></div>
+  </div>
+  <div class="about-grid">
+    <div class="about-text reveal">
+      <p>I'm a <strong>Software Engineer and Solutions Architect</strong> with 10+ years of experience designing and building complex enterprise applications — from real-time data platforms and connected IoT systems to compliance tools, analytics dashboards, and automated workflows.</p>
+      <p>I've spent my career working at the intersection of software and operations, delivering full-stack solutions for <strong>Fortune 500 companies</strong> that go from database schema and server-side logic all the way through to the user interface — and everything in between. I own projects end-to-end: requirements gathering, system design, implementation, testing, deployment, and training.</p>
+      <p>I'm equally comfortable writing a <strong>complex SQL stored procedure</strong>, building a <strong>real-time web dashboard</strong>, architecting a <strong>CI/CD deployment pipeline</strong>, or integrating third-party APIs. I pick up new platforms fast and thrive in environments where the problems are hard and the stakes are real.</p>
+      <p>Based in <strong>Richmond, VA</strong>. Remote-first. <strong>Ignition Gold Certified</strong> — the highest certification level for industrial application development.</p>
+    </div>
+    <div class="about-card reveal">
+      <div class="about-card-title">// Contact Info</div>
+      <div class="contact-item">
+        <div class="contact-icon">📍</div>
+        <div class="contact-val">Richmond, VA 23234</div>
+      </div>
+      <div class="contact-item">
+        <div class="contact-icon">📞</div>
+        <div class="contact-val">+1 865-384-8531</div>
+      </div>
+      <div class="contact-item">
+        <div class="contact-icon">✉️</div>
+        <div class="contact-val"><a href="mailto:patrick.fuller1999@gmail.com">patrick.fuller1999@gmail.com</a></div>
+      </div>
+      <div class="contact-item">
+        <div class="contact-icon">💼</div>
+        <div class="contact-val"><a href="https://linkedin.com/in/patrick-f-232b4a13b" target="_blank">linkedin.com/in/patrick-f-232b4a13b</a></div>
+      </div>
+      <div class="contact-item">
+        <div class="contact-icon">🐙</div>
+        <div class="contact-val"><a href="https://github.com/Chickenwing9991" target="_blank">github.com/Chickenwing9991</a></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SKILLS -->
+<section id="skills">
+  <div class="section-header reveal">
+    <span class="section-num">02</span>
+    <h2 class="section-title">Technical Skills</h2>
+    <div class="section-line"></div>
+  </div>
+  <div class="skills-grid">
+    <div class="skill-category reveal">
+      <div class="skill-cat-name">IIoT &amp; Automation</div>
+      <div class="skill-chips">
+        <span class="skill-chip" data-project="p001">Ignition SCADA</span>
+        <span class="skill-chip" data-project="p001">Perspective HMI</span>
+        <span class="skill-chip" data-project="p010">OPC-UA</span>
+        <span class="skill-chip" data-project="p010">MQTT</span>
+        <span class="skill-chip" data-project="p013">FactoryTalk</span>
+        <span class="skill-chip" data-project="p013">Wonderware</span>
+        <span class="skill-chip" data-project="p001">UDT Configuration</span>
+        <span class="skill-chip" data-project="p010">Ignition Edge</span>
+        <span class="skill-chip">PLC Monitoring</span>
+        <span class="skill-chip">MQTT SparkPlugB</span>
+        <span class="skill-chip">Sepasoft</span>
+      </div>
+    </div>
+    <div class="skill-category reveal">
+      <div class="skill-cat-name">Database</div>
+      <div class="skill-chips">
+        <span class="skill-chip" data-project="p001">SQL Server</span>
+        <span class="skill-chip" data-project="p001">T-SQL</span>
+        <span class="skill-chip" data-project="p001">Stored Procedures</span>
+        <span class="skill-chip" data-project="p001">CTEs</span>
+        <span class="skill-chip" data-project="p001">Schema Design</span>
+        <span class="skill-chip" data-project="p001">Flyway Migrations</span>
+        <span class="skill-chip">PostgreSQL</span>
+        <span class="skill-chip">MySQL</span>
+      </div>
+    </div>
+    <div class="skill-category reveal">
+      <div class="skill-cat-name">Programming</div>
+      <div class="skill-chips">
+        <span class="skill-chip" data-project="p014">Python</span>
+        <span class="skill-chip" data-project="p001">Python/Jython</span>
+        <span class="skill-chip" data-project="p009">Java</span>
+        <span class="skill-chip">C#</span>
+        <span class="skill-chip">C++</span>
+        <span class="skill-chip">VB</span>
+        <span class="skill-chip">JavaScript</span>
+        <span class="skill-chip">HTML / CSS</span>
+      </div>
+    </div>
+    <div class="skill-category reveal">
+      <div class="skill-cat-name">DevOps & Cloud</div>
+      <div class="skill-chips">
+        <span class="skill-chip" data-project="p012">Docker</span>
+        <span class="skill-chip" data-project="p012">Docker Compose</span>
+        <span class="skill-chip" data-project="p012">Azure DevOps</span>
+        <span class="skill-chip" data-project="p012">CI/CD Pipelines</span>
+        <span class="skill-chip" data-project="p012">GitHub Actions</span>
+        <span class="skill-chip" data-project="p012">GHCR</span>
+        <span class="skill-chip" data-project="p012">Git</span>
+        <span class="skill-chip">WSL2</span>
+      </div>
+    </div>
+    <div class="skill-category reveal">
+      <div class="skill-cat-name">Microsoft Stack</div>
+      <div class="skill-chips">
+        <span class="skill-chip" data-project="p001">Power BI</span>
+        <span class="skill-chip">Power Automate</span>
+        <span class="skill-chip">Power Apps</span>
+        <span class="skill-chip" data-project="p007">SharePoint</span>
+        <span class="skill-chip">Office 365</span>
+        <span class="skill-chip">.NET</span>
+        <span class="skill-chip">Azure</span>
+      </div>
+    </div>
+    <div class="skill-category reveal">
+      <div class="skill-cat-name">QA, AI & Practices</div>
+      <div class="skill-chips">
+        <span class="skill-chip" data-project="p011">Playwright</span>
+        <span class="skill-chip" data-project="p011">Automated Testing</span>
+        <span class="skill-chip" data-project="p001">Claude Code</span>
+        <span class="skill-chip" data-project="p001">AI-Assisted Dev</span>
+        <span class="skill-chip">Agile / Scrum</span>
+        <span class="skill-chip">BRD / URD Authoring</span>
+        <span class="skill-chip">Technical Documentation</span>
+        <span class="skill-chip">Code Review</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- EXPERIENCE -->
+<section id="experience">
+  <div class="section-header reveal">
+    <span class="section-num">03</span>
+    <h2 class="section-title">Experience</h2>
+    <div class="section-line"></div>
+  </div>
+  <div class="timeline">
+
+    <!-- Newell Brands -->
+    <div class="timeline-item">
+      <div class="timeline-dot"></div>
+      <div class="timeline-header">
+        <div class="timeline-role">Senior Software Engineer</div>
+        <div class="timeline-date">FEB 2025 – PRESENT</div>
+      </div>
+      <div class="timeline-company"><span>Newell Brands</span> · United States (Remote) · Full-time</div>
+      <div class="timeline-tag-row">
+        <span class="tag green">Current Role</span>
+        <span class="tag">Ignition SCADA</span>
+        <span class="tag">SQL Server</span>
+        <span class="tag">Python/Jython</span>
+        <span class="tag">Docker</span>
+        <span class="tag">Flyway</span>
+        <span class="tag">Microsoft Graph API</span>
+      </div>
+      <ul class="timeline-bullets">
+        <li>Core developer and lead implementer of a <strong>multi-site enterprise application platform</strong> deployed across global manufacturing sites — two codebases: core operations application and companion enterprise app.</li>
+        <li>Authors detailed <strong>User Requirements Specifications (URS)</strong> for platform enhancements and new features, translating operational needs into structured technical plans.</li>
+        <li>Delivers <strong>on-site technical support and guidance</strong>, facilitating seamless system deployments and operational readiness across manufacturing facilities.</li>
+        <li>Designed and implemented the full <strong>OEE calculation engine</strong> — 5-level weighted ideal run rate cascade, per-run theoretical output for multi-product shifts, corrected aggregation from AVG to weighted SUM.</li>
+        <li>Built the <strong>Training &amp; Skills standalone application</strong> within the enterprise platform — skill decay, course prerequisites, development plans, compliance dashboard with PEAK/PACS KPIs, replacing manual RSL spreadsheet matrices.</li>
+        <li>Designed a <strong>Shift &amp; Crew Management module</strong> with shift change detection engine enabling multi-site schedule configuration and staffing management.</li>
+        <li>Architected a 3-mode <strong>enterprise Notification Engine</strong> (scheduled, event-driven, manual) with token-based templates and configurable recipient resolution.</li>
+        <li>Built <strong>Supply Chain Tracing</strong> with DDS references, SKU management, and EUDR compliance tracking.</li>
+        <li>Engineered a <strong>SharePoint / Microsoft Graph API pipeline</strong> processing 24,000+ employee records through a staging-table bulk import system with field-level validation.</li>
+        <li>Managed <strong>7+ structured project releases</strong> with structured release notes, Flyway migration sequencing, and GitHub deployment workflows.</li>
+      </ul>
+    </div>
+
+    <!-- Zeus -->
+    <div class="timeline-item">
+      <div class="timeline-dot"></div>
+      <div class="timeline-header">
+        <div class="timeline-role">Senior Software Engineer</div>
+        <div class="timeline-date">OCT 2024 – FEB 2025</div>
+      </div>
+      <div class="timeline-company"><span>Zeus</span> · Full-time</div>
+      <div class="timeline-tag-row">
+        <span class="tag">Ignition SCADA</span>
+        <span class="tag">HMI Development</span>
+        <span class="tag">PLC Integration</span>
+        <span class="tag">CI/CD</span>
+        <span class="tag">Badge Scanning</span>
+        <span class="tag">Alarming</span>
+      </div>
+      <ul class="timeline-bullets">
+        <li>Served as <strong>Ignition Subject Matter Expert</strong> — established comprehensive development standards and best practices for the Ignition platform across the organization.</li>
+        <li>Designed and implemented <strong>custom HMI applications</strong>, optimizing user interaction and process visualization for manufacturing operations.</li>
+        <li>Developed <strong>integrated badge scanning systems</strong> for secure authentication and access control, enhancing operational security.</li>
+        <li>Built <strong>advanced PLC monitoring tools</strong>, improving system reliability through proactive maintenance and real-time diagnostics.</li>
+        <li>Set up <strong>automated alarming and notification systems</strong> to detect and alert teams of critical connectivity disruptions, minimizing downtime.</li>
+        <li>Implemented <strong>CI/CD pipelines tailored for Ignition</strong>, significantly enhancing deployment consistency and speed.</li>
+      </ul>
+    </div>
+
+    <!-- GPA Architect II -->
+    <div class="timeline-item">
+      <div class="timeline-dot"></div>
+      <div class="timeline-header">
+        <div class="timeline-role">Senior Software Engineer</div>
+        <div class="timeline-date">SEP 2024 – NOV 2024</div>
+      </div>
+      <div class="timeline-company"><span>Global Process Automation</span> · Richmond, VA · Hybrid</div>
+      <div class="timeline-tag-row">
+        <span class="tag">Ignition</span>
+        <span class="tag">Solutions Architecture</span>
+        <span class="tag">MES</span>
+        <span class="tag">SCADA</span>
+        <span class="tag">Fortune 500</span>
+      </div>
+      <ul class="timeline-bullets">
+        <li>Consulted on and architected enterprise IIoT and connected systems solutions for Fortune 500 clients, leading technical design and system architecture decisions.</li>
+        <li>Conducted daily code reviews, led project scoping sessions, and set development standards across the team.</li>
+        <li>Provided technical support for sales engagements, improving client relationships and translating business needs into structured technical plans.</li>
+      </ul>
+    </div>
+
+    <!-- GPA Architect I -->
+    <div class="timeline-item">
+      <div class="timeline-dot"></div>
+      <div class="timeline-header">
+        <div class="timeline-role">Senior Software Engineer</div>
+        <div class="timeline-date">JUN 2023 – SEP 2024</div>
+      </div>
+      <div class="timeline-company"><span>Global Process Automation</span> · Chester, VA · Hybrid</div>
+      <div class="timeline-tag-row">
+        <span class="tag">Ignition</span>
+        <span class="tag">MQTT / UNS</span>
+        <span class="tag">Java Modules</span>
+        <span class="tag">Azure DevOps</span>
+        <span class="tag">Docker</span>
+      </div>
+      <ul class="timeline-bullets">
+        <li>Led architecture and delivery of enterprise IIoT platforms for Fortune 500 manufacturers; designed a <strong>Unified Namespace with MQTT</strong> integrating 41 remote Ignition Edge clients into a cohesive real-time data fabric.</li>
+        <li>Developed 4 custom <strong>Ignition Java modules</strong>: IP Licensing, embedded Python3 Machine Learning, OEE (Sepasoft replacement), and ChatGPT Designer integration.</li>
+        <li>Built and maintained <strong>CI/CD pipelines in Azure DevOps</strong> with Docker clusters, automating multi-environment deployments with integrated automated testing.</li>
+        <li>Authored comprehensive <strong>BRDs and functional specifications</strong>; mentored junior developers and enforced coding standards.</li>
+      </ul>
+    </div>
+
+    <!-- GPA Specialist II -->
+    <div class="timeline-item">
+      <div class="timeline-dot"></div>
+      <div class="timeline-header">
+        <div class="timeline-role">Full Stack Developer</div>
+        <div class="timeline-date">AUG 2018 – JUN 2023</div>
+      </div>
+      <div class="timeline-company"><span>Global Process Automation</span> · Greater Richmond, VA</div>
+      <div class="timeline-tag-row">
+        <span class="tag">Ignition Perspective</span>
+        <span class="tag">Python</span>
+        <span class="tag">SQL Server</span>
+        <span class="tag">Docker</span>
+        <span class="tag">MQTT SparkPlugB</span>
+        <span class="tag">Sepasoft</span>
+        <span class="tag">SCADA Migration</span>
+      </div>
+      <ul class="timeline-bullets">
+        <li>Led large-scale <strong>legacy platform migration projects</strong> — migrating control systems from FactoryTalk and Wonderware to Ignition, and Wonderware to FactoryTalk. Managed cross-functional teams ensuring minimal downtime across multiple client sites.</li>
+        <li>Built <strong>Ignition Perspective apps</strong> for desktop and mobile; developed custom Ignition modules using Java; mastered Perspective, Vision, WebDev, MQTT Cirrus Link, and Sepasoft.</li>
+        <li>Designed and optimized complex <strong>SQL and NoSQL databases</strong>; created robust APIs and desktop applications using Python, JavaScript, and C#.</li>
+        <li>Developed intuitive <strong>HMIs and dashboards</strong> across FactoryTalk, Wonderware, and Ignition; modernized legacy applications for current technology standards.</li>
+        <li>Integrated <strong>Ignition Edge sites with MQTT SparkPlugB</strong>; provided expert remote support and hands-on PLC troubleshooting.</li>
+        <li>Built custom <strong>Python tooling</strong> to automate tag and configuration migrations from legacy platforms.</li>
+        <li>Innovated internal processes with <strong>custom SharePoint applications</strong>; managed Freshdesk helpdesk to streamline support operations.</li>
+      </ul>
+    </div>
+
+    <!-- GPA Junior -->
+    <div class="timeline-item">
+      <div class="timeline-dot"></div>
+      <div class="timeline-header">
+        <div class="timeline-role">Junior Application Developer</div>
+        <div class="timeline-date">AUG 2016 – AUG 2018</div>
+      </div>
+      <div class="timeline-company"><span>Global Process Automation</span> · Richmond, VA</div>
+      <div class="timeline-tag-row">
+        <span class="tag">Power BI</span>
+        <span class="tag">Power Apps</span>
+        <span class="tag">Power Automate</span>
+        <span class="tag">SharePoint</span>
+        <span class="tag">Cisco/Aruba</span>
+        <span class="tag">Office 365</span>
+      </div>
+      <ul class="timeline-bullets">
+        <li>Developed and maintained <strong>SharePoint solutions</strong> to enhance team collaboration and document management.</li>
+        <li>Built <strong>Power BI dashboards</strong> for actionable insights; automated workflows with Power Automate; built custom apps with Power Apps.</li>
+        <li>Configured <strong>Cisco and Aruba network hardware</strong>; performed system imaging and recovery using Acronis True Image.</li>
+        <li>Streamlined <strong>employee onboarding</strong> by provisioning Office 365 accounts and configuring systems for new hires.</li>
+      </ul>
+    </div>
+
+    <!-- Life Christian Academy -->
+    <div class="timeline-item">
+      <div class="timeline-dot"></div>
+      <div class="timeline-header">
+        <div class="timeline-role">System Administrator</div>
+        <div class="timeline-date">MAY 2016 – SEP 2020</div>
+      </div>
+      <div class="timeline-company"><span>Life Christian Academy</span> · United States · Contract · On-site</div>
+      <div class="timeline-tag-row">
+        <span class="tag">Dell PowerEdge</span>
+        <span class="tag">Cisco Firewalls</span>
+        <span class="tag">Cisco Switches</span>
+        <span class="tag">Office 365</span>
+        <span class="tag">Network Admin</span>
+        <span class="tag">Asset Management</span>
+      </div>
+      <ul class="timeline-bullets">
+        <li>Installed and administered <strong>Dell PowerEdge Servers</strong> and full campus network infrastructure including Cisco firewalls, network switches, and wireless access points.</li>
+        <li>Imaged and configured <strong>desktop computers and Chromebooks</strong> tailored to staff and student requirements.</li>
+        <li>Managed the <strong>Office 365 environment</strong> and maintained a meticulous <strong>IT asset inventory</strong> across all campus facilities.</li>
+      </ul>
+    </div>
+
+    </div>
+</section>
+
+<!-- PROJECTS -->
+<section id="projects">
+  <div class="section-header reveal">
+    <span class="section-num">04</span>
+    <h2 class="section-title">Notable Projects</h2>
+    <div class="section-line"></div>
+  </div>
+  <div class="projects-grid">
+
+    <!-- ── NEWELL BRANDS PLATFORM ─────────────────── -->
+    <div id="p001" class="project-card reveal">
+      <div class="project-num">PROJECT_001</div>
+      <div class="project-name">Enterprise Application Platform</div>
+      <div class="project-sub">Fortune 500 Manufacturer · Multi-Site Global Deployment</div>
+      <div class="project-desc">Lead implementer of a dual-codebase enterprise platform — core operations application and companion enterprise app deployed across multiple global manufacturing sites. Owned full lifecycle: BRD authorship → database schema design → Jython scripting → Perspective UI → QA → release → end-user training. Platform includes standalone applications (Training & Skills) and integrated modules spanning OEE analytics, Notification engine, Supply Chain Tracing, Shift Management, and Power BI integration.</div>
+      <div class="project-tags">
+        <span class="tag">Ignition SCADA</span>
+        <span class="tag">SQL Server</span>
+        <span class="tag">Python/Jython</span>
+        <span class="tag">Docker</span>
+        <span class="tag">Flyway</span>
+        <span class="tag green">Multi-Site Production</span>
+      </div>
+    </div>
+
+    <div id="p002" class="project-card reveal">
+      <div class="project-num">PROJECT_002</div>
+      <div class="project-name">OEE Analytics Engine</div>
+      <div class="project-sub">Enterprise Platform Module · Newell Brands</div>
+      <div class="project-desc">Designed and implemented the full OEE (Overall Equipment Effectiveness) calculation engine across line, cell, area, and site levels. Built a 5-level weighted ideal run rate cascade (Machine Tool Matrix → Product-Cell-Line → Product-Cell → Line Config → Equipment Rate), implemented per-run theoretical output for multi-product shifts, and corrected aggregation math from incorrect AVG to weighted SUM. Includes run clamping strategies for active and partial shifts.</div>
+      <div class="project-tags">
+        <span class="tag">SQL Server</span>
+        <span class="tag">Python/Jython</span>
+        <span class="tag">Ignition Perspective</span>
+        <span class="tag">Power BI</span>
+        <span class="tag green">OEE</span>
+      </div>
+    </div>
+
+    <div id="p003" class="project-card reveal">
+      <div class="project-num">PROJECT_003</div>
+      <div class="project-name">Training & Skills Application</div>
+      <div class="project-sub">Standalone App · Part of Enterprise Platform · Newell Brands</div>
+      <div class="project-desc">A fully standalone application built within the enterprise platform ecosystem. Covers skill configuration with expiry/decay tracking, course catalog with prerequisite management, development plan auto-assignment, training event scheduling and attendance capture, employee self-service portal, and a skills matrix. Compliance dashboard surfaces staffing %, training %, and overall KPIs. Replaced manual spreadsheet-based RSL skills matrices with a centralized, auditable digital system ensuring PEAK/PACS regulatory compliance across manufacturing sites. Authored BRD, led site administrator demo, and produced end-user training materials.</div>
+      <div class="project-tags">
+        <span class="tag">SQL Server</span>
+        <span class="tag">Python/Jython</span>
+        <span class="tag">Ignition Perspective</span>
+        <span class="tag">BRD Authorship</span>
+        <span class="tag green">Compliance</span>
+      </div>
+    </div>
+
+    <div id="p004" class="project-card reveal">
+      <div class="project-num">PROJECT_004</div>
+      <div class="project-name">Enterprise Notification Engine</div>
+      <div class="project-sub">Enterprise Platform Module · Newell Brands</div>
+      <div class="project-desc">Architected a SQL-backed notification system supporting three delivery modes: scheduled, event-driven, and manual. Features configurable recipient resolution (specific user, role-based, dynamic), a token-based template system for message personalization, and deduplication strategies to prevent alert fatigue. Fully configurable via admin UI with no code changes required for new notification types.</div>
+      <div class="project-tags">
+        <span class="tag">SQL Server</span>
+        <span class="tag">Python/Jython</span>
+        <span class="tag">Token Templates</span>
+        <span class="tag green">3 Delivery Modes</span>
+      </div>
+    </div>
+
+    <div id="p005" class="project-card reveal">
+      <div class="project-num">PROJECT_005</div>
+      <div class="project-name">Shift & Crew Management Module</div>
+      <div class="project-sub">Enterprise Platform Module · Newell Brands</div>
+      <div class="project-desc">Designed and built a shift configuration and crew management system enabling sites to define custom schedules, manage staffing levels per shift, and track crew assignments. Includes a shift change detection engine that identifies production boundaries for accurate OEE reporting across shift handoffs and supports multi-site schedule configurations from a centralized admin interface.</div>
+      <div class="project-tags">
+        <span class="tag">SQL Server</span>
+        <span class="tag">Python/Jython</span>
+        <span class="tag">Ignition Perspective</span>
+        <span class="tag green">Shift Detection</span>
+      </div>
+    </div>
+
+    <div id="p006" class="project-card reveal">
+      <div class="project-num">PROJECT_006</div>
+      <div class="project-name">Supply Chain Tracing</div>
+      <div class="project-sub">Enterprise Platform Module · Newell Brands</div>
+      <div class="project-desc">Built a supply chain tracing module with DDS references, SKU management, and EU Deforestation Regulation (EUDR) compliance status tracking. Enables traceability from raw material sourcing through production, supporting regulatory reporting requirements for global manufacturing operations.</div>
+      <div class="project-tags">
+        <span class="tag">SQL Server</span>
+        <span class="tag">Python/Jython</span>
+        <span class="tag">EUDR Compliance</span>
+        <span class="tag green">Traceability</span>
+      </div>
+    </div>
+
+    <div id="p007" class="project-card reveal">
+      <div class="project-num">PROJECT_007</div>
+      <div class="project-name">SharePoint / HR Data Integration</div>
+      <div class="project-sub">Newell Brands · Microsoft Graph API</div>
+      <div class="project-desc">Engineered an automated employee data pipeline using Microsoft Graph API and Azure AD OAuth2 to authenticate with SharePoint and extract HR data from Excel files. Built a staging-table-based bulk import system processing 24,000+ employee records with field-level validation, error handling, and reconciliation logic — eliminating manual data entry and keeping the platform in sync with HR systems.</div>
+      <div class="project-tags">
+        <span class="tag">Microsoft Graph API</span>
+        <span class="tag">SharePoint</span>
+        <span class="tag">Azure AD OAuth2</span>
+        <span class="tag">Python/Jython</span>
+        <span class="tag">SQL Server</span>
+        <span class="tag green">24K+ Records</span>
+      </div>
+    </div>
+
+    <!-- ── GPA PROJECTS ────────────────────────────── -->
+    <div id="p008" class="project-card reveal">
+      <div class="project-num">PROJECT_008</div>
+      <div class="project-name">Enterprise IIoT Platform Development</div>
+      <div class="project-sub">Global Process Automation · Fortune 500 Clients · 2022–2024</div>
+      <div class="project-desc">Led architecture and delivery of Manufacturing Execution Systems for Fortune 500 manufacturers on the Ignition platform. Responsibilities spanned requirements gathering, database design, custom Ignition module development, CI/CD pipeline setup, and production deployment. Improved manufacturing process controls and data visibility across client operations through deeply customized solutions aligned to each site's operational requirements.</div>
+      <div class="project-tags">
+        <span class="tag">Ignition SCADA</span>
+        <span class="tag">SQL Server</span>
+        <span class="tag">Azure DevOps</span>
+        <span class="tag">Docker</span>
+        <span class="tag">Fortune 500</span>
+        <span class="tag green">MES</span>
+      </div>
+    </div>
+
+    <div id="p009" class="project-card reveal">
+      <div class="project-num">PROJECT_009</div>
+      <div class="project-name">Custom Ignition Java Modules Suite</div>
+      <div class="project-sub">Global Process Automation · 2022–2024</div>
+      <div class="project-desc">Four production Ignition platform extensions: IP Licensing module (IP protection), Python3 Machine Learning module (ML inside JVM for predictive analytics without external dependencies), OEE module replacing Sepasoft (cost reduction + deeper integration), and ChatGPT AI assistant module for Ignition Designer productivity.</div>
+      <div class="project-tags">
+        <span class="tag">Java</span>
+        <span class="tag">Python3</span>
+        <span class="tag">Ignition SDK</span>
+        <span class="tag green">4 Modules</span>
+      </div>
+    </div>
+
+    <div id="p010" class="project-card reveal">
+      <div class="project-num">PROJECT_010</div>
+      <div class="project-name">Unified Namespace — 41 Edge Nodes</div>
+      <div class="project-sub">Global Process Automation · 2021–2024</div>
+      <div class="project-desc">Designed and maintained a production Unified Namespace architecture with MQTT integrating 41 remote Ignition Edge clients into a cohesive real-time data fabric. Enabled enterprise-wide visibility and data standardization across distributed sites, with advanced data analysis and automated reporting dashboards providing real-time KPIs and operational metrics.</div>
+      <div class="project-tags">
+        <span class="tag">MQTT</span>
+        <span class="tag">Ignition Edge</span>
+        <span class="tag">UNS Architecture</span>
+        <span class="tag green">41 Nodes</span>
+      </div>
+    </div>
+
+    <div id="p011" class="project-card reveal">
+      <div class="project-num">PROJECT_011</div>
+      <div class="project-name">Playwright Automated QA Suite</div>
+      <div class="project-sub">Fortune 500 · QA Automation</div>
+      <div class="project-desc">Built a Playwright-based automated testing project for a complex enterprise web application — handling SSO authentication flows, WebSocket-aware wait strategies, and screenshot-driven visual verification to enforce quality across project releases.</div>
+      <div class="project-tags">
+        <span class="tag">Playwright</span>
+        <span class="tag">SSO/Auth</span>
+        <span class="tag">WebSocket</span>
+        <span class="tag green">QA</span>
+      </div>
+    </div>
+
+    <div id="p012" class="project-card reveal">
+      <div class="project-num">PROJECT_012</div>
+      <div class="project-name">CI/CD Pipeline Architecture</div>
+      <div class="project-sub">Global Process Automation · 2022–2023</div>
+      <div class="project-desc">Designed and maintained CI/CD pipelines in Azure DevOps using Docker clusters, automating deployment from multiple development environments through staging to production. Integrated automated testing to enforce code quality and reliability across all deployments.</div>
+      <div class="project-tags">
+        <span class="tag">Azure DevOps</span>
+        <span class="tag">Docker</span>
+        <span class="tag">GHCR</span>
+        <span class="tag green">CI/CD</span>
+      </div>
+    </div>
+
+    <div id="p013" class="project-card reveal">
+      <div class="project-num">PROJECT_013</div>
+      <div class="project-name">Legacy Platform Migration Projects</div>
+      <div class="project-sub">Global Process Automation · 2020–2022</div>
+      <div class="project-desc">Led large-scale legacy platform migration projects — migrating control and automation systems from FactoryTalk and Wonderware to Ignition, and Wonderware to FactoryTalk. Managed cross-functional teams across IT and operations, ensuring minimal downtime and operational continuity. Delivered custom integrations, user training, and post-launch support across multiple client sites.</div>
+      <div class="project-tags">
+        <span class="tag">FactoryTalk</span>
+        <span class="tag">Wonderware</span>
+        <span class="tag">Ignition</span>
+        <span class="tag">Cross-functional Teams</span>
+        <span class="tag green">Multi-Site</span>
+      </div>
+    </div>
+
+    <div id="p014" class="project-card reveal">
+      <div class="project-num">PROJECT_014</div>
+      <div class="project-name">Legacy System Conversion Tooling</div>
+      <div class="project-sub">Global Process Automation · 2018–2019</div>
+      <div class="project-desc">Python automation toolkit for migrating tags, configurations, and historical data from FactoryTalk and Wonderware to Ignition. Dramatically cut migration timelines and manual error rates across multiple client engagements.</div>
+      <div class="project-tags">
+        <span class="tag">Python</span>
+        <span class="tag">FactoryTalk</span>
+        <span class="tag">Wonderware</span>
+        <span class="tag green">Automation</span>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- CERTIFICATIONS -->
+<section id="certs">
+  <div class="section-header reveal">
+    <span class="section-num">05</span>
+    <h2 class="section-title">Certifications</h2>
+    <div class="section-line"></div>
+  </div>
+  <div class="certs-grid">
+    <div class="cert-card reveal">
+      <div class="cert-icon">🥇</div>
+      <div>
+        <div class="cert-name">Ignition Gold Certified</div>
+        <div class="cert-issuer">Inductive Automation · Highest Level</div>
+      </div>
+    </div>
+    <div class="cert-card reveal">
+      <div class="cert-icon">🔧</div>
+      <div>
+        <div class="cert-name">Ignition Core Certified</div>
+        <div class="cert-issuer">Inductive Automation</div>
+      </div>
+    </div>
+    <div class="cert-card reveal">
+      <div class="cert-icon">💻</div>
+      <div>
+        <div class="cert-name">CompTIA A+ Certified</div>
+        <div class="cert-issuer">CompTIA</div>
+      </div>
+    </div>
+    <div class="cert-card reveal">
+      <div class="cert-icon">📋</div>
+      <div>
+        <div class="cert-name">CompTIA Project+ Certified</div>
+        <div class="cert-issuer">CompTIA</div>
+      </div>
+    </div>
+    <div class="cert-card reveal">
+      <div class="cert-icon">⚙️</div>
+      <div>
+        <div class="cert-name">ITIL V4 Foundations</div>
+        <div class="cert-issuer">AXELOS</div>
+      </div>
+    </div>
+    </div>
+  </div>
+
+  <!-- AWARDS -->
+  <div class="section-header reveal" style="margin-top: 80px;">
+    <span class="section-num">06</span>
+    <h2 class="section-title">Recognition</h2>
+    <div class="section-line"></div>
+  </div>
+  <div class="awards-grid" id="awards">
+    <div class="award-card reveal">
+      <div class="award-year">// 2023</div>
+      <div class="award-name">DNA Award</div>
+      <div class="award-company">Global Process Automation</div>
+      <div class="award-desc">Recognized for embodying company core values and making a measurable positive impact on organizational culture, cross-functional collaboration, and team performance.</div>
+    </div>
+    <div class="award-card reveal">
+      <div class="award-year">// 2019</div>
+      <div class="award-name">Team Player Award</div>
+      <div class="award-company">Global Process Automation</div>
+      <div class="award-desc">Honored for exceptional collaboration, team support, and consistent contributions to project outcomes and overall team effectiveness.</div>
+    </div>
+  </div>
+</section>
+
+<!-- EDUCATION -->
+<section id="education">
+  <div class="section-header reveal">
+    <span class="section-num">07</span>
+    <h2 class="section-title">Education</h2>
+    <div class="section-line"></div>
+  </div>
+  <div class="timeline" style="padding-left: 40px;">
+    <div class="timeline-item visible">
+      <div class="timeline-dot"></div>
+      <div class="timeline-header">
+        <div class="timeline-role">Bachelor of Science — Software Engineering</div>
+      </div>
+      <div class="timeline-company"><span>Western Governors University</span> · Richmond, VA</div>
+      <div class="timeline-tag-row">
+        <span class="tag green">B.S. Degree</span>
+        <span class="tag">Software Engineering</span>
+        <span class="tag">Computer Science</span>
+        <span class="tag">Online / Remote</span>
+      </div>
+      <ul class="timeline-bullets">
+        <li>Completed a competency-based B.S. in Software Engineering covering software design, data structures, algorithms, database management, and IT project management.</li>
+        <li>Maintained professional employment in software development throughout the full degree program, applying coursework directly to real-world industrial automation projects.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="contact-big reveal">Let's Build Something.</div>
+  <div class="contact-sub reveal">Open to new opportunities · Remote-first</div>
+  <div class="contact-links reveal">
+    <a href="mailto:patrick.fuller1999@gmail.com" class="btn">✉ Email Me</a>
+    <a href="https://linkedin.com/in/patrick-f-232b4a13b" target="_blank" class="btn btn-ghost">💼 LinkedIn</a>
+    <a href="https://github.com/Chickenwing9991" target="_blank" class="btn btn-ghost">🐙 GitHub</a>
+  </div>
+  <div class="footer-note reveal">PATRICK FULLER · SENIOR SOFTWARE DEVELOPER · RICHMOND VA · 2026</div>
+</section>
+
+</main>
+
+<script>
+// ── CURSOR ──────────────────────────────────────────────────────────────
+const cursor = document.getElementById('cursor');
+const ring = document.getElementById('cursor-ring');
+let mx = 0, my = 0, rx = 0, ry = 0;
+
+document.addEventListener('mousemove', e => {
+  mx = e.clientX; my = e.clientY;
+  cursor.style.left = mx + 'px';
+  cursor.style.top = my + 'px';
+});
+
+function animateRing() {
+  rx += (mx - rx) * 0.12;
+  ry += (my - ry) * 0.12;
+  ring.style.left = rx + 'px';
+  ring.style.top = ry + 'px';
+  requestAnimationFrame(animateRing);
+}
+animateRing();
+
+document.querySelectorAll('a, button, .project-card, .cert-card, .skill-category').forEach(el => {
+  el.addEventListener('mouseenter', () => {
+    cursor.style.transform = 'translate(-50%,-50%) scale(2)';
+    ring.style.width = '56px'; ring.style.height = '56px';
+  });
+  el.addEventListener('mouseleave', () => {
+    cursor.style.transform = 'translate(-50%,-50%) scale(1)';
+    ring.style.width = '36px'; ring.style.height = '36px';
+  });
+});
+
+// ── PARTICLE BACKGROUND ─────────────────────────────────────────────────
+const canvas = document.getElementById('bg-canvas');
+const ctx = canvas.getContext('2d');
+let W, H, particles = [], lines = [];
+
+function resize() {
+  W = canvas.width = window.innerWidth;
+  H = canvas.height = window.innerHeight;
+}
+resize();
+window.addEventListener('resize', resize);
+
+// Grid dots
+class Particle {
+  constructor() { this.reset(); }
+  reset() {
+    this.x = Math.random() * W;
+    this.y = Math.random() * H;
+    this.vx = (Math.random() - 0.5) * 0.3;
+    this.vy = (Math.random() - 0.5) * 0.3;
+    this.r = Math.random() * 1.5 + 0.5;
+    this.alpha = Math.random() * 0.5 + 0.1;
+    this.color = Math.random() > 0.7 ? '#00f5ff' : '#0080ff';
+  }
+  update() {
+    this.x += this.vx; this.y += this.vy;
+    if (this.x < 0 || this.x > W || this.y < 0 || this.y > H) this.reset();
+  }
+  draw() {
+    ctx.beginPath();
+    ctx.arc(this.x, this.y, this.r, 0, Math.PI * 2);
+    ctx.fillStyle = this.color;
+    ctx.globalAlpha = this.alpha;
+    ctx.fill();
+    ctx.globalAlpha = 1;
+  }
+}
+
+for (let i = 0; i < 120; i++) particles.push(new Particle());
+
+// Grid lines
+function drawGrid() {
+  const spacing = 80;
+  ctx.strokeStyle = 'rgba(0,245,255,0.04)';
+  ctx.lineWidth = 1;
+  for (let x = 0; x < W; x += spacing) {
+    ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
+  }
+  for (let y = 0; y < H; y += spacing) {
+    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+  }
+}
+
+// Connection lines between nearby particles
+function drawConnections() {
+  const maxDist = 120;
+  for (let i = 0; i < particles.length; i++) {
+    for (let j = i + 1; j < particles.length; j++) {
+      const dx = particles[i].x - particles[j].x;
+      const dy = particles[i].y - particles[j].y;
+      const d = Math.sqrt(dx * dx + dy * dy);
+      if (d < maxDist) {
+        ctx.beginPath();
+        ctx.moveTo(particles[i].x, particles[i].y);
+        ctx.lineTo(particles[j].x, particles[j].y);
+        ctx.strokeStyle = `rgba(0,245,255,${(1 - d / maxDist) * 0.12})`;
+        ctx.lineWidth = 0.5;
+        ctx.stroke();
+      }
+    }
+  }
+}
+
+// Scrolling data streams
+const streams = [];
+for (let i = 0; i < 8; i++) {
+  streams.push({
+    x: Math.random() * W,
+    y: Math.random() * H,
+    speed: Math.random() * 1.5 + 0.5,
+    chars: '01ABCDEFabcdef><{}[]01'.split(''),
+    col: [],
+    len: Math.floor(Math.random() * 15) + 5
+  });
+  for (let j = 0; j < streams[i].len; j++) {
+    streams[i].col.push(streams[i].chars[Math.floor(Math.random() * streams[i].chars.length)]);
+  }
+}
+
+function drawStreams() {
+  streams.forEach(s => {
+    s.y += s.speed;
+    if (s.y > H + s.len * 16) { s.y = -s.len * 16; s.x = Math.random() * W; }
+    ctx.font = '11px Share Tech Mono, monospace';
+    s.col.forEach((c, i) => {
+      const alpha = (1 - i / s.len) * 0.12;
+      ctx.fillStyle = `rgba(0,245,255,${alpha})`;
+      ctx.globalAlpha = 1;
+      ctx.fillText(c, s.x, s.y + i * 14);
+    });
+    // Randomize one char per frame
+    const ri = Math.floor(Math.random() * s.col.length);
+    s.col[ri] = s.chars[Math.floor(Math.random() * s.chars.length)];
+  });
+}
+
+function animate() {
+  ctx.clearRect(0, 0, W, H);
+  drawGrid();
+  drawStreams();
+  particles.forEach(p => { p.update(); p.draw(); });
+  drawConnections();
+  requestAnimationFrame(animate);
+}
+animate();
+
+// ── COUNTER ANIMATION ────────────────────────────────────────────────────
+function animateCounters() {
+  document.querySelectorAll('[data-count]').forEach(el => {
+    const target = parseInt(el.dataset.count);
+    let current = 0;
+    const step = target / 60;
+    const timer = setInterval(() => {
+      current += step;
+      if (current >= target) { current = target; clearInterval(timer); }
+      el.textContent = Math.floor(current) + (target > 10 ? '' : '+');
+    }, 25);
+  });
+}
+setTimeout(animateCounters, 2000);
+
+// ── SCROLL REVEAL ────────────────────────────────────────────────────────
+const revealObs = new IntersectionObserver((entries) => {
+  entries.forEach((entry, i) => {
+    if (entry.isIntersecting) {
+      entry.target.style.transitionDelay = `${i * 0.08}s`;
+      entry.target.classList.add('visible');
+    }
+  });
+}, { threshold: 0.12 });
+
+document.querySelectorAll('.reveal').forEach(el => revealObs.observe(el));
+
+const timelineObs = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) entry.target.classList.add('visible');
+  });
+}, { threshold: 0.15 });
+
+document.querySelectorAll('.timeline-item').forEach(el => timelineObs.observe(el));
+
+// ── SKILL CHIP → PROJECT NAVIGATION ─────────────────────────────────────
+document.querySelectorAll('.skill-chip[data-project]').forEach(chip => {
+  chip.addEventListener('click', () => {
+    const target = document.getElementById(chip.dataset.project);
+    if (!target) return;
+    // Scroll to projects section with offset
+    const offset = target.getBoundingClientRect().top + window.scrollY - 100;
+    window.scrollTo({ top: offset, behavior: 'smooth' });
+    // Pulse highlight after scroll lands
+    setTimeout(() => {
+      target.classList.remove('project-highlight');
+      void target.offsetWidth; // reflow to restart animation
+      target.classList.add('project-highlight');
+    }, 600);
+  });
+});
+
+// ── ACTIVE NAV ───────────────────────────────────────────────────────────
+const sections = document.querySelectorAll('section[id]');
+const navLinks = document.querySelectorAll('.nav-links a');
+
+const navObs = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      navLinks.forEach(a => a.style.color = '');
+      const link = document.querySelector(`.nav-links a[href="#${entry.target.id}"]`);
+      if (link) link.style.color = 'var(--cyan)';
+    }
+  });
+}, { threshold: 0.4 });
+
+sections.forEach(s => navObs.observe(s));
+</script>
+</body>
+</html>
